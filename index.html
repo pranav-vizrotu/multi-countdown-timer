@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Multi‑Countdown Timers</title>
+    <style>
+        :root {
+            --bg: #0f1220;
+            --card: #171a2b;
+            --muted: #8b90aa;
+            --text: #eef0ff;
+            --accent: #7c9cff;
+            --accent-2: #55d6be;
+            --danger: #ff6b6b;
+            --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+            --radius: 18px;
+            --warn: #ffd166;
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial;
+            color: var(--text);
+            background: radial-gradient(1200px 800px at 10% -10%, #19213b 0, transparent 60%),
+                radial-gradient(1000px 800px at 110% 10%, #1b2440 0, transparent 60%),
+                var(--bg);
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        .container {
+            width: min(1100px, 96%);
+            margin: auto;
+            padding: 28px 0 42px;
+        }
+
+        header {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .new-timer {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        input,
+        textarea {
+            background: #0f1326;
+            color: var(--text);
+            border: 1px solid #262b48;
+            border-radius: 12px;
+            padding: 10px 12px;
+            outline: none;
+            transition: border .15s ease, box-shadow .15s ease;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 40px;
+            max-height: 160px;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 156, 255, .15);
+        }
+
+        .btn {
+            cursor: pointer;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            letter-spacing: .2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, var(--accent), #6b89ff);
+            color: #0a0f22;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid #2a2f54;
+        }
+
+        .btn-danger {
+            background: linear-gradient(180deg, var(--danger), #ff4f4f);
+            color: #0a0f22;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .grid {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid #21264a;
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .desc {
+            color: var(--muted);
+            font-size: 13px;
+            min-height: 18px;
+        }
+
+        .time {
+            font-variant-numeric: tabular-nums;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .spacer {
+            flex: 1
+        }
+
+        .chip {
+            font-size: 11px;
+            color: #0b1125;
+            background: linear-gradient(180deg, var(--accent-2), #3fcfb7);
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .inline-edit {
+            border: 1px dashed #2c325a;
+            border-radius: 10px;
+            padding: 6px 8px;
+            background: #0e1330;
+        }
+
+        .ringing {
+            outline: 3px solid var(--warn);
+            box-shadow: 0 0 0 6px rgba(255, 209, 102, .15), var(--shadow);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translateZ(0) scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .footer {
+            margin-top: 28px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        a {
+            color: var(--accent-2);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <div class="title">⏳ Multi‑Countdown Timers</div>
+                <div class="subtitle">Set a duration for each timer. When it hits zero, it rings for a few seconds even
+                    in the background.</div>
+            </div>
+            <button id="clearAll" class="btn btn-ghost" title="Delete all timers">Clear All</button>
+        </header>
+
+        <form id="createForm" class="new-timer" autocomplete="off">
+            <div class="field">
+                <label for="name">Timer name</label>
+                <input id="name" name="name" placeholder="e.g., Pomodoro" required maxlength="60" />
+            </div>
+            <div class="field">
+                <label for="desc">Description</label>
+                <input id="desc" name="desc" placeholder="e.g., Deep work – 25 minutes" maxlength="140" />
+            </div>
+            <div class="field">
+                <label for="duration">Duration (hh:mm:ss or mm:ss)</label>
+                <input id="duration" name="duration" placeholder="25:00" value="25:00" required />
+            </div>
+            <button id="addBtn" class="btn btn-primary" type="submit" aria-label="Add timer">➕ Add Timer</button>
+        </form>
+
+        <section id="grid" class="grid" aria-live="polite" aria-busy="false"></section>
+
+        <div class="footer">Audio rings about 8 seconds. You can still hear it when in another tab.</div>
+    </div>
+
+    <template id="cardTemplate">
+        <article class="card" data-id="">
+            <div class="row">
+                <h3 class="name" title="Double‑click to edit"></h3>
+                <span class="chip">COUNTDOWN</span>
+                <div class="spacer"></div>
+                <button class="btn btn-ghost small editBtn" title="Rename / edit description">✏️ Edit</button>
+                <button class="btn btn-danger small deleteBtn" title="Delete timer">🗑️ Delete</button>
+            </div>
+            <div class="desc" title="Double‑click to edit"></div>
+            <div class="muted">Set for <span class="setDuration"></span></div>
+            <div class="time" aria-label="remaining time">00:25:00</div>
+            <div class="row">
+                <button class="btn btn-primary startBtn">▶️ Start</button>
+                <button class="btn btn-ghost pauseBtn" disabled>⏸️ Pause</button>
+                <button class="btn btn-ghost resetBtn" disabled>↩️ Reset</button>
+                <div class="spacer"></div>
+                <span class="muted" data-status>ready</span>
+            </div>
+        </article>
+    </template>
+
+    <script>
+        const $ = (sel, root = document) => root.querySelector(sel);
+        const now = () => Date.now();
+        const fmt = (ms) => {
+            const total = Math.max(0, Math.ceil(ms / 1000));
+            const h = Math.floor(total / 3600).toString().padStart(2, '0');
+            const m = Math.floor((total % 3600) / 60).toString().padStart(2, '0');
+            const s = Math.floor(total % 60).toString().padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        };
+        function parseDuration(str) {
+            if (!str) return 0;
+            const parts = str.split(':').map(Number);
+            if (parts.length === 3) return ((parts[0] * 3600) + (parts[1] * 60) + parts[2]) * 1000;
+            if (parts.length === 2) return ((parts[0] * 60) + parts[1]) * 1000;
+            return parts[0] * 1000;
+        }
+
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+        function playAlarm() {
+            ensureAudio();
+            if (!audioCtx) return;
+            const t0 = audioCtx.currentTime;
+            for (let i = 0; i < 16; i++) {
+                const freq = i % 2 ? 880 : 660;
+                const start = t0 + i * 0.5;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.frequency.setValueAtTime(freq, start);
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.exponentialRampToValueAtTime(0.5, start + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.4);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(start); osc.stop(start + 0.45);
+            }
+            if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300, 150, 300]);
+        }
+
+        const KEY = 'multi_countdown_v1';
+        const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+        const save = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+
+        let timers = load();
+        const grid = $('#grid');
+        const tpl = $('#cardTemplate');
+        const timeouts = new Map();
+
+        function clearRuntimeTimeout(id) { const t = timeouts.get(id); if (t) { clearTimeout(t); timeouts.delete(id); } }
+        function scheduleRuntimeTimeout(id) { clearRuntimeTimeout(id); const timer = timers.find(x => x.id === id); if (!timer || !timer.running) return; const delay = Math.max(0, timer.finishAt - now()); const handle = setTimeout(() => completeTimer(id), delay); timeouts.set(id, handle); }
+
+        function render() {
+            grid.innerHTML = '';
+            timers.forEach(t => {
+                const node = tpl.content.firstElementChild.cloneNode(true);
+                node.dataset.id = t.id;
+                node.querySelector('.name').textContent = t.name;
+                node.querySelector('.desc').textContent = t.desc;
+                node.querySelector('.setDuration').textContent = fmt(t.totalMs);
+                node.querySelector('.time').textContent = fmt(displayRemaining(t));
+                node.querySelector('.startBtn').disabled = t.running || t.remainingMs <= 0;
+                node.querySelector('.pauseBtn').disabled = !t.running;
+                node.querySelector('.resetBtn').disabled = t.remainingMs === t.totalMs && !t.running;
+                node.querySelector('[data-status]').textContent = t.running ? 'running' : (t.remainingMs <= 0 ? 'finished' : 'paused');
+                if (t.remainingMs <= 0 && !t.running) node.classList.add('ringing');
+                grid.appendChild(node);
+            });
+            timers.forEach(t => { if (t.running) scheduleRuntimeTimeout(t.id); });
+        }
+
+        function displayRemaining(t) { return t.running ? Math.max(0, t.finishAt - now()) : t.remainingMs; }
+        function completeTimer(id) { const t = timers.find(x => x.id === id); if (!t) return; t.running = false; t.remainingMs = 0; save(timers); const card = grid.querySelector(`[data-id="${id}"]`); if (card) { card.querySelector('.time').textContent = fmt(0); card.classList.add('ringing'); card.querySelector('[data-status]').textContent = 'finished'; } playAlarm(); clearRuntimeTimeout(id); }
+
+        let rafId = null; function tick() { timers.forEach(t => { const card = grid.querySelector(`[data-id="${t.id}"]`); if (!card) return; if (t.running) { const rem = displayRemaining(t); card.querySelector('.time').textContent = fmt(rem); if (rem <= 0) completeTimer(t.id); } }); rafId = requestAnimationFrame(tick); }
+
+        function addTimer(name, desc, totalMs) { const t = { id: crypto.randomUUID(), name, desc, totalMs, remainingMs: totalMs, running: false, finishAt: null }; timers.unshift(t); save(timers); render(); }
+        function startTimer(id) { const t = timers.find(x => x.id === id); if (!t || t.running || t.remainingMs <= 0) return; ensureAudio(); t.running = true; t.finishAt = now() + t.remainingMs; save(timers); render(); scheduleRuntimeTimeout(id); }
+        function pauseTimer(id) { const t = timers.find(x => x.id === id); if (!t || !t.running) return; t.remainingMs = Math.max(0, t.finishAt - now()); t.running = false; t.finishAt = null; save(timers); render(); clearRuntimeTimeout(id); }
+        function resetTimer(id) { const t = timers.find(x => x.id === id); if (!t) return; t.remainingMs = t.totalMs; t.running = false; t.finishAt = null; save(timers); render(); clearRuntimeTimeout(id); }
+
+        $('#createForm').addEventListener('submit', e => { e.preventDefault(); const name = $('#name').value || 'Untitled'; const desc = $('#desc').value || ''; const totalMs = parseDuration($('#duration').value); if (totalMs <= 0) { alert('Enter a valid duration'); return; } addTimer(name, desc, totalMs); e.target.reset(); });
+        grid.addEventListener('click', e => { const card = e.target.closest('.card'); if (!card) return; const id = card.dataset.id; if (e.target.matches('.startBtn')) startTimer(id); else if (e.target.matches('.pauseBtn')) pauseTimer(id); else if (e.target.matches('.resetBtn')) resetTimer(id); else if (e.target.matches('.deleteBtn')) { timers = timers.filter(t => t.id !== id); save(timers); render(); } });
+
+        $('#clearAll').addEventListener('click', () => { if (confirm('Delete all?')) { timers = []; save(timers); render(); } });
+
+        render(); tick();
+    </script>
+</body>
+
+</html>
